@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- 파일을 고쳐 다시 올릴 때 ?v= 뒤 숫자를 하나 올리면 학생 휴대폰에도 새 화면이 바로 보입니다 -->
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="band">
@@ -90,15 +90,16 @@
           <label>코너<select id="w-task" required><option value="">코너를 고르세요</option></select></label>
           <div class="hint" id="w-hint"></div>
         </fieldset>
+        <div id="w-rest" hidden>
         <fieldset>
           <legend>제목</legend>
           <div class="grid2">
-            <label>장소·주제 이름<input id="w-title" required maxlength="60" placeholder="예: 후시미 이나리 신사"></label>
-            <label>일본어 표기 <small>선택</small><input id="w-jp" maxlength="60" placeholder="예: 伏見稲荷大社"></label>
+            <label data-k="title"><span><span class="lt"></span> <small></small></span><input id="w-title" required maxlength="60"></label>
+            <label data-k="jp"><span><span class="lt"></span> <small></small></span><input id="w-jp" maxlength="60"></label>
           </div>
           <div class="grid2">
-            <label>지역 <small>도시나 동네</small><input id="w-region" maxlength="40" placeholder="예: 교토 · 후시미"></label>
-            <label>한 줄 소개<input id="w-catch" maxlength="80" placeholder="예: 끝없이 이어지는 주황빛 도리이 터널"></label>
+            <label data-k="region"><span><span class="lt"></span> <small></small></span><input id="w-region" maxlength="40"></label>
+            <label data-k="catch"><span><span class="lt"></span> <small></small></span><input id="w-catch" maxlength="80"></label>
           </div>
         </fieldset>
         <fieldset>
@@ -113,20 +114,28 @@
         </fieldset>
         <fieldset>
           <legend>본문</legend>
-          <label>소개 글 <small>어떤 곳인지, 왜 가 볼 만한지</small><textarea id="w-body" required rows="7"></textarea></label>
-          <label>꼭 해 볼 것 <small>한 줄에 하나씩</small><textarea id="w-points" rows="4" placeholder="여우 모양 에마에 소원 쓰기&#10;정상까지 올라가 교토 시내 보기"></textarea></label>
+          <label data-k="body"><span><span class="lt"></span> <small></small></span><textarea id="w-body" required rows="7"></textarea></label>
+          <p class="lead count" id="w-count"></p>
+          <label data-k="compare"><span><span class="lt"></span> <small></small></span><textarea id="w-compare" rows="4"></textarea></label>
+          <label data-k="points"><span><span class="lt"></span> <small></small></span><textarea id="w-points" rows="4"></textarea></label>
         </fieldset>
         <fieldset>
-          <legend>여행 정보</legend>
+          <legend>더 알려 줄 내용</legend>
           <div class="grid2">
-            <label>가는 법<textarea id="w-access" rows="3" placeholder="예: JR 이나리역에서 걸어서 1분"></textarea></label>
-            <label>시간·요금<textarea id="w-hours" rows="3" placeholder="예: 24시간 / 무료"></textarea></label>
+            <label data-k="access"><span><span class="lt"></span> <small></small></span><textarea id="w-access" rows="3"></textarea></label>
+            <label data-k="hours"><span><span class="lt"></span> <small></small></span><textarea id="w-hours" rows="3"></textarea></label>
           </div>
-          <label>지도 링크 <small>구글 지도에서 장소를 찾고 [공유 → 링크 복사]한 주소</small><input id="w-map" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/..."></label>
-          <label>여행 꿀팁·주의할 점<textarea id="w-tip" rows="3" placeholder="예: 낮에는 붐비니 아침 일찍 가면 사진 찍기 좋아요"></textarea></label>
-          <label>쓸모 있는 일본어 <small>한 줄에 하나씩: 일본어 | 읽는 법 | 뜻</small><textarea id="w-phrase" rows="3" placeholder="これはいくらですか | 코레와 이쿠라데스카 | 이거 얼마예요?"></textarea></label>
-          <label>참고한 자료 <small>책, 누리집 이름 등</small><input id="w-src" maxlength="200" placeholder="예: 교토시 관광 누리집"></label>
+          <label data-k="map"><span><span class="lt"></span> <small></small></span><input id="w-map" type="url" inputmode="url"></label>
+          <label data-k="phrase"><span><span class="lt"></span> <small></small></span><textarea id="w-phrase" rows="3"></textarea></label>
+          <label data-k="tip"><span><span class="lt"></span> <small></small></span><textarea id="w-tip" rows="3"></textarea></label>
+          <label>참고한 자료 <small>책, 누리집 이름 등</small><input id="w-src" maxlength="200" placeholder="예: 일본정부관광국 누리집"></label>
         </fieldset>
+        <fieldset>
+          <legend>여행 중에, 다녀와서</legend>
+          <label>현장 미션 <small>친구들이 여행 중에 해 볼 일 한 가지 · 60자까지</small><input id="w-mission" maxlength="60" placeholder="예: 점원에게 일본어로 추천 메뉴 물어보기"></label>
+          <label>다녀와서 한 줄 <small>여행을 다녀온 뒤에 쓰세요 · 80자까지</small><input id="w-after" maxlength="80" placeholder="지금은 비워 두세요"></label>
+        </fieldset>
+        </div>
         <div class="row"><button class="pri" id="w-save" type="submit">저장하기</button><button class="del" id="w-del" type="button" hidden>내 페이지 삭제</button><span id="w-msg" role="status"></span></div>
       </form>
     </div>
@@ -173,7 +182,7 @@
     </div>
   </section>
 </main>
-<script src="config.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

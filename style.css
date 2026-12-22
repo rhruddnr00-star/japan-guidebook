@@ -228,6 +228,21 @@ th{font-size:14px;color:var(--mute);font-weight:600}
 .framed #v-book .sheet{min-height:calc(100% - 10px)}
 .framed #v-book .pager{margin-top:12px}
 
+label[hidden],#w-rest[hidden],.hint[hidden]{display:none}
+#w-rest{display:grid;gap:14px}
+.grid2:not(:has(>label:not([hidden])~label:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+.count{font-size:14px;margin-top:-6px}
+.tysel{font-size:14px}
+table.cmp{margin-top:18px;border:1.5px solid var(--line);border-collapse:separate;border-spacing:0;border-radius:14px;table-layout:fixed;font-size:16px}
+.cmp caption{text-align:left;font-weight:700;color:var(--main);padding:0 0 8px;font-size:17px}
+.cmp th,.cmp td{overflow-wrap:anywhere;vertical-align:top}
+.cmp tbody th{color:var(--ink)}
+.cmp tbody tr:last-child>*{border-bottom:0}
+.phr .sit{margin:0;padding:8px 16px;background:var(--soft);font-weight:700;color:var(--red);border-top:1px solid var(--line)}
+.mission{margin-top:18px;border:2px dashed var(--red);border-radius:14px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;overflow-wrap:anywhere}
+.mission b{color:var(--red)}
+.after{margin-top:14px;background:var(--soft);border-radius:14px;padding:12px 18px;overflow-wrap:anywhere}
+.after b{display:block;color:var(--main);margin-bottom:2px}
 @media print{
   :root{color-scheme:light}
   header.band,.tools,.qn,.pager,.status,#v-write,#v-manage,.pend,.pfoot button{display:none!important}

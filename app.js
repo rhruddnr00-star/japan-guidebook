@@ -5,7 +5,58 @@ const API = ((window.GUIDE_CONFIG || {}).API_URL || '').trim();
 const DEMO = !API;
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const FIELDS = ['task', 'title', 'jp', 'region', 'catch', 'body', 'points', 'access', 'hours', 'tip', 'phrase', 'src', 'map'];
+const FIELDS = ['task', 'title', 'jp', 'region', 'catch', 'body', 'points', 'access', 'hours', 'tip', 'phrase', 'src', 'map', 'mission', 'after', 'compare'];
+
+/* ---------- 코너 유형: 유형마다 학생이 쓰는 칸과 책자 제목이 달라집니다 ----------
+   [칸 이름, 작은 설명, 예시, 책자에 찍히는 제목] · 적지 않은 칸은 학생 화면과 책자에서 숨깁니다 */
+const PHRASE_OPT = ['쓸모 있는 일본어', '선택 · 한 줄에 하나씩: 일본어 | 읽는 법 | 뜻', 'これはいくらですか | 코레와 이쿠라데스카 | 이거 얼마예요?', '쓸모 있는 일본어'];
+const TYPES = {
+  place: { name: '장소형', fields: {
+    title: ['장소 이름', '', '예: 후시미 이나리 신사'],
+    jp: ['일본어 표기', '선택', '예: 伏見稲荷大社'],
+    region: ['지역', '도시나 동네', '예: 교토 · 후시미'],
+    catch: ['한 줄 소개', '', '예: 끝없이 이어지는 주황빛 도리이 터널'],
+    body: ['소개 글', '어떤 곳인지, 왜 가 볼 만한지', ''],
+    points: ['꼭 해 볼 것', '한 줄에 하나씩', '여우 모양 에마에 소원 쓰기\n정상까지 올라가 교토 시내 보기', '꼭 해 볼 것'],
+    access: ['가는 법', '', '예: JR 이나리역에서 걸어서 1분', '가는 법'],
+    hours: ['시간·요금', '', '예: 24시간 / 무료', '시간·요금'],
+    map: ['지도 링크', '구글 지도에서 장소를 찾고 [공유 → 링크 복사]한 주소', 'https://maps.app.goo.gl/...'],
+    tip: ['여행 꿀팁·주의할 점', '', '예: 낮에는 붐비니 아침 일찍 가면 사진 찍기 좋아요', '여행 꿀팁'],
+    phrase: PHRASE_OPT } },
+  info: { name: '정보형', fields: {
+    title: ['주제 이름', '', '예: 교통카드 쓰는 법'],
+    jp: ['일본어 표기', '선택', '예: 交通系ICカード'],
+    catch: ['한 줄 소개', '', '예: 카드 한 장으로 전철도 편의점도 해결'],
+    body: ['소개 글', '무엇인지, 여행에서 왜 필요한지', ''],
+    points: ['추천 목록 또는 순서', '한 줄에 하나씩', '역 기계에서 카드 사기\n현금으로 충전하기\n개찰구에 카드 대기', '추천·순서'],
+    hours: ['가격·비용', '', '예: 한 그릇에 900엔 안팎', '가격·비용'],
+    tip: ['꿀팁·주의할 점', '', '예: 카드 잔액은 역 기계에서 확인할 수 있어요', '꿀팁·주의할 점'],
+    phrase: PHRASE_OPT } },
+  culture: { name: '문화형', fields: {
+    title: ['주제 이름', '', '예: 일본 고등학생의 하루'],
+    jp: ['일본어 표기', '선택', '예: 高校生の一日'],
+    catch: ['한 줄 소개', '', '예: 닮은 듯 다른 두 나라의 학교생활'],
+    body: ['소개 글', '어떤 문화인지, 무엇이 흥미로운지', ''],
+    compare: ['한국과 일본 비교', '한 줄에 하나씩: 항목 | 한국 | 일본', '식사할 때 | 숟가락과 젓가락을 쓴다 | 주로 젓가락을 쓴다', '한국과 일본 비교'],
+    points: ['지켜야 할 예절', '한 줄에 하나씩', '전철에서는 통화하지 않기\n신발을 벗으면 가지런히 놓기', '지켜야 할 예절'],
+    access: ['일본 친구에게 할 질문', '한 줄에 하나씩', '학교 끝나면 보통 뭐 해?\n요즘 인기 있는 노래는 뭐야?', '일본 친구에게 물어보기'],
+    phrase: PHRASE_OPT } },
+  phrase: { name: '표현형', fields: {
+    title: ['주제 이름', '', '예: 이것만 알면 통한다! 여행 일본어'],
+    catch: ['한 줄 소개', '', '예: 인사부터 길 묻기까지 아홉 마디'],
+    body: ['소개 글', '어떤 표현을 골랐는지, 언제 쓰는지', ''],
+    phrase: ['상황별 표현', '# 뒤에 상황을 쓰고, 그 아래에 한 줄에 하나씩: 일본어 | 읽는 법 | 뜻', '# 인사와 자기소개\nはじめまして | 하지메마시테 | 처음 뵙겠습니다\n# 식당에서\nおすすめは何ですか | 오스스메와 난데스카 | 추천 메뉴가 뭐예요?', '상황별 표현'],
+    tip: ['말할 때 주의할 점', '', '예: 처음 만난 사람에게는 です·ます로 끝나는 말을 써요', '말할 때 주의할 점'] } }
+};
+const COMMON = ['task', 'src', 'mission', 'after'];
+const guessType = n => /표현|일본어|회화/.test(n) ? 'phrase' : /문화|예절|매너|학교/.test(n) ? 'culture' : /맛집|음식|쇼핑|기념품|교통|이동|준비/.test(n) ? 'info' : 'place';
+const typeOf = t => !t ? 'place' : TYPES[t.type] ? t.type : guessType(String(t.name || ''));
+// 코너 유형에서 쓰지 않는 칸은 빈 값으로 봅니다 (저장된 내용은 지우지 않음)
+function shown(e, t) {
+  const f = TYPES[typeOf(t)].fields, o = Object.assign({}, e);
+  FIELDS.forEach(k => { if (!f[k] && !COMMON.includes(k)) o[k] = ''; });
+  return o;
+}
 const INFO_KEYS = ['title', 'sub', 'date', 'place', 'intro', 'notice', 'schedule'];
 const PRESET = [
   ['도시 소개', '우리가 가는 도시의 특징, 역사, 분위기를 소개해 주세요.'],
@@ -85,7 +136,7 @@ async function demoCall(q) {
     }
     case 'remove': { const e = find(q.sid); if (!e) return {}; sameName(e); if (!T) checkPin(e); DB.entries = DB.entries.filter(x => x !== e); demoPersist(); return {}; }
     case 'saveInfo': needT(); DB.info = {}; INFO_KEYS.forEach(k => DB.info[k] = q.info[k] || ''); demoPersist(); return { info: DB.info };
-    case 'saveTasks': needT(); DB.tasks = q.tasks.map((t, i) => ({ id: t.id || Math.random().toString(36).slice(2, 10), name: t.name, guide: t.guide, order: i + 1 })); demoPersist(); return { tasks: DB.tasks };
+    case 'saveTasks': needT(); DB.tasks = q.tasks.map((t, i) => ({ id: t.id || Math.random().toString(36).slice(2, 10), name: t.name, guide: t.guide, order: i + 1, type: t.type || '' })); demoPersist(); return { tasks: DB.tasks };
     case 'approve': { needT(); const e = find(q.sid); if (e) e.approved = !!q.approved; demoPersist(); return {}; }
     case 'resetPin': { needT(); const e = find(q.sid); if (e) e.pinh = ''; demoPersist(); return {}; }
   }
@@ -96,7 +147,8 @@ async function demoCall(q) {
 function status(t, err) { const e = $('st'); e.textContent = t || ''; e.className = 'status' + (err ? ' err' : ''); }
 const say = (id, t, ok) => { const m = $(id); m.className = ok === undefined ? '' : ok ? 'ok' : 'bad'; m.textContent = t || ''; };
 const tasksSorted = () => [...S.tasks].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-const bySid = (a, b) => String(a.sid).localeCompare(String(b.sid), 'ko', { numeric: true });
+const eid = e => String(e.sid || e.id || '');   // 학번은 교사에게만 오므로 공개 화면에서는 id를 씁니다
+const bySid = (a, b) => eid(a).localeCompare(eid(b), 'ko', { numeric: true });
 const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 const safeUrl = u => /^https:\/\//.test(String(u || '')) ? String(u) : '';
 function photoUrl(p) {
@@ -144,19 +196,25 @@ let P = [], cur = 0;
 const PG = $('pages');
 
 function guidePage(p, n, total) {
-  const e = p.e, pts = lines(e.points), ph = lines(e.phrase), img = photoUrl(e.photo), map = safeUrl(e.map);
-  const info = [['가는 법', e.access], ['시간·요금', e.hours]].filter(r => r[1]);
-  const side = (pts.length ? `<div class="box"><h3>꼭 해 볼 것</h3><ul>${pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '') +
-    (info.length || map ? `<div class="box">${info.length ? `<dl>${info.map(r => `<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>` : ''}${map ? `<p style="margin:${info.length ? '12px' : '0'} 0 0"><a class="maplink" href="${esc(map)}" target="_blank" rel="noopener">지도에서 보기 ↗</a></p>` : ''}</div>` : '');
+  const F = TYPES[typeOf(p.g.t)].fields, e = shown(p.e, p.g.t), H = k => esc((F[k] || [])[3] || '');
+  const pts = lines(e.points), cmp = lines(e.compare), img = photoUrl(e.photo), map = safeUrl(e.map);
+  const box = (k, arr) => arr.length ? `<div class="box"><h3>${H(k)}</h3><ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  const ask = typeOf(p.g.t) === 'culture';
+  const info = [['access', ask ? '' : e.access], ['hours', e.hours]].filter(r => r[1]);
+  const side = box('points', pts) + (ask ? box('access', lines(e.access)) : '') +
+    (info.length || map ? `<div class="box">${info.length ? `<dl>${info.map(r => `<div><dt>${H(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>` : ''}${map ? `<p style="margin:${info.length ? '12px' : '0'} 0 0"><a class="maplink" href="${esc(map)}" target="_blank" rel="noopener">지도에서 보기 ↗</a></p>` : ''}</div>` : '');
   return `<article class="sheet gp">${e.approved ? '' : '<span class="badge wait pend">선생님 확인 전</span>'}
   <div class="run"><b>${esc(p.g.t.name)}</b>${e.region ? `<span class="tag">${esc(e.region)}</span>` : ''}</div>
   ${img ? `<figure class="gphoto"><img src="${esc(img)}" alt="${esc(e.title)} 사진" loading="lazy"></figure>` : ''}
   <h2 class="nm">${esc(e.title || '제목 없음')}</h2>${e.jp ? `<p class="jp" lang="ja">${esc(e.jp)}</p>` : ''}${e.catch ? `<p class="catch">${esc(e.catch)}</p>` : ''}
   <div class="gcols${side ? '' : ' one'}"><p class="body">${esc(e.body)}</p>${side ? `<div>${side}</div>` : ''}</div>
-  ${e.tip ? `<div class="tip"><b>여행 꿀팁</b>${esc(e.tip)}</div>` : ''}
-  ${ph.length ? `<div class="phr"><h3>쓸모 있는 일본어</h3>${ph.map(phraseRow).join('')}</div>` : ''}
+  ${cmp.length ? `<table class="cmp"><caption>${H('compare')}</caption><thead><tr><th scope="col">항목</th><th scope="col">한국</th><th scope="col">일본</th></tr></thead><tbody>${cmp.map(l => { const c = l.split('|').map(x => x.trim()); return `<tr><th scope="row">${esc(c[0])}</th><td>${esc(c[1] || '')}</td><td>${esc(c[2] || '')}</td></tr>`; }).join('')}</tbody></table>` : ''}
+  ${lines(e.phrase).length ? `<div class="phr"><h3>${H('phrase')}</h3>${lines(e.phrase).map(l => l.startsWith('#') ? `<p class="sit">${esc(l.replace(/^#+\s*/, ''))}</p>` : phraseRow(l)).join('')}</div>` : ''}
+  ${e.tip ? `<div class="tip"><b>${H('tip')}</b>${esc(e.tip)}</div>` : ''}
+  ${e.mission ? `<div class="mission"><b>현장 미션</b><span>${esc(e.mission)}</span></div>` : ''}
+  ${e.after ? `<div class="after"><b>다녀와서 한 줄</b>${esc(e.after)}</div>` : ''}
   ${e.src ? `<p class="src">참고: ${esc(e.src)}</p>` : ''}
-  <div class="pfoot"><span>글 · ${esc(e.sid)} ${esc(e.name)}</span><span class="num">${n} / ${total}</span></div></article>`;
+  <div class="pfoot"><span>글 · ${esc(e.name)}</span><span class="num">${n} / ${total}</span></div></article>`;
 }
 function phraseRow(l, from) {
   const c = l.split('|').map(x => x.trim());
@@ -183,11 +241,12 @@ function buildPages() {
   if (lines(i.schedule).length) out.push({ key: 'schedule', label: '여행 일정표', text: i.schedule, kind: 'schedule' });
   groups.forEach((g, n) => {
     out.push({ key: 't-' + g.t.id, label: `${n + 1}. ${g.t.name}`, text: g.t.name, g, n });
-    g.list.forEach(e => out.push({ key: 'e-' + e.sid, label: `　${e.title || '제목 없음'} · ${e.name || ''}`, text: [e.sid, e.name, g.t.name, ...FIELDS.map(k => e[k])].join(' '), e, g }));
+    g.list.forEach(e => out.push({ key: 'e-' + eid(e), label: `　${e.title || '제목 없음'} · ${e.name || ''}`, text: [e.sid, e.name, g.t.name, ...FIELDS.filter(k => k !== 'task').map(k => shown(e, g.t)[k])].join(' '), e, g }));
   });
   const phrases = [];
   const seen = new Set();
   groups.forEach(g => g.list.forEach(e => lines(e.phrase).forEach(l => {
+    if (l.startsWith('#')) return;
     const k = l.split('|')[0].trim(); if (!k || seen.has(k)) return; seen.add(k); phrases.push([l, `${e.title} · ${e.name}`]);
   })));
   if (phrases.length) out.push({ key: 'phrasebook', label: '여행 일본어 모음', text: phrases.map(p => p.join(' ')).join(' '), kind: 'phrases', phrases });
@@ -282,7 +341,20 @@ function renderTaskSelect() {
   sel.innerHTML = '<option value="">코너를 고르세요</option>' + tasksSorted().map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   sel.value = c; showHint();
 }
-function showHint() { const t = S.tasks.find(t => t.id === $('w-task').value); $('w-hint').textContent = t && t.guide ? '쓰기 안내 · ' + t.guide : ''; }
+function showHint() { const t = S.tasks.find(t => t.id === $('w-task').value); $('w-hint').textContent = t && t.guide ? '쓰기 안내 · ' + t.guide : ''; $('w-hint').hidden = !(t && t.guide); applyType(t); }
+function applyType(t) {
+  const f = TYPES[typeOf(t)].fields;
+  $('w-rest').hidden = !t;                       // 코너를 골라야 나머지 칸이 보입니다
+  document.querySelectorAll('#wf label[data-k]').forEach(l => {
+    const d = f[l.dataset.k]; l.hidden = !d; if (!d) return;
+    l.querySelector('.lt').textContent = d[0]; l.querySelector('small').textContent = d[1];
+    $('w-' + l.dataset.k).placeholder = d[2];
+  });
+  $('w-phrase').rows = typeOf(t) === 'phrase' ? 12 : 3;
+  countBody();
+}
+function countBody() { const n = $('w-body').value.trim().length; $('w-count').textContent = `${n}자 · 300자 안팎이면 한 쪽에 알맞아요`; $('w-count').classList.toggle('bad', n > 400); }
+$('w-body').addEventListener('input', countBody);
 $('w-task').addEventListener('change', showHint);
 
 $('l-open').addEventListener('click', async () => {
@@ -374,7 +446,8 @@ $('wf').addEventListener('submit', async e => {
   e.preventDefault(); if (!session) return;
   const fields = {}; FIELDS.forEach(k => fields[k] = $('w-' + k).value.trim());
   if (!fields.task || !fields.title || !fields.body) { say('w-msg', '코너, 장소·주제 이름, 소개 글은 꼭 써 주세요.', false); return; }
-  if (fields.map && !/^https:\/\//.test(fields.map)) { say('w-msg', '지도 링크는 https:// 로 시작하는 주소를 붙여 넣어 주세요.', false); return; }
+  const wt = S.tasks.find(t => t.id === fields.task);
+  if (TYPES[typeOf(wt)].fields.map && fields.map && !/^https:\/\//.test(fields.map)) { say('w-msg', '지도 링크는 https:// 로 시작하는 주소를 붙여 넣어 주세요.', false); return; }
   $('w-save').disabled = true; say('w-msg', photoData ? '사진과 함께 저장하는 중… (조금 걸릴 수 있어요)' : '저장하는 중…');
   try {
     const j = await call('save', { sid: session.sid, name: session.name, pin: session.pin, fields, photo: photoData || undefined, removePhoto: removePhoto || undefined });
@@ -427,6 +500,7 @@ function renderManage() {
   const ts = tasksSorted();
   box.innerHTML = ts.length ? ts.map((t, n) => `<div class="mtask" data-id="${esc(t.id)}">
     <input data-f="name" value="${esc(t.name)}" aria-label="코너 이름">
+    <label class="tysel">입력 칸 유형<select data-f="type">${Object.keys(TYPES).map(k => `<option value="${k}"${k === typeOf(t) ? ' selected' : ''}>${TYPES[k].name}</option>`).join('')}</select></label>
     <textarea data-f="guide" rows="2" aria-label="쓰기 안내">${esc(t.guide)}</textarea>
     <div class="row"><button class="sm" data-act="up" type="button" ${n ? '' : 'disabled'}>위로</button><button class="sm" data-act="down" type="button" ${n < ts.length - 1 ? '' : 'disabled'}>아래로</button><button class="sm pri" data-act="save" type="button">저장</button><button class="sm del" data-act="del" type="button">삭제</button><span data-msg></span></div></div>`).join('')
     : '<p class="empty">코너가 없습니다. 아래에서 추가하거나 기본 코너를 넣으세요.</p>';
@@ -450,7 +524,7 @@ $('mf').addEventListener('submit', async e => {
   catch (err) { say('m-msg', '저장 실패: ' + err.message, false); }
 });
 async function saveTasks(list, msgEl) {
-  const j = await call('saveTasks', { tasks: list.map(t => ({ id: t.id, name: t.name, guide: t.guide })) });
+  const j = await call('saveTasks', { tasks: list.map(t => ({ id: t.id, name: t.name, guide: t.guide, type: typeOf(t) })) });
   S.tasks = j.tasks || list.map((t, i) => Object.assign({}, t, { order: i + 1 }));
   renderAll();
   if (msgEl) say(msgEl, '저장했습니다.', true);
@@ -471,7 +545,7 @@ $('m-tasks').addEventListener('click', async e => {
   const box = b.closest('.mtask'), id = box.dataset.id, msg = box.querySelector('[data-msg]');
   const ts = tasksSorted(), n = ts.findIndex(t => t.id === id);
   try {
-    if (b.dataset.act === 'save') { const list = ts.map(t => t.id === id ? Object.assign({}, t, { name: box.querySelector('[data-f=name]').value.trim() || t.name, guide: box.querySelector('[data-f=guide]').value.trim() }) : t); b.blur(); await saveTasks(list); }
+    if (b.dataset.act === 'save') { const list = ts.map(t => t.id === id ? Object.assign({}, t, { name: box.querySelector('[data-f=name]').value.trim() || t.name, guide: box.querySelector('[data-f=guide]').value.trim(), type: box.querySelector('[data-f=type]').value }) : t); b.blur(); await saveTasks(list); }
     if (b.dataset.act === 'del') { if (!twice(b, 't' + id, '삭제')) return; await saveTasks(ts.filter(t => t.id !== id)); }
     if (b.dataset.act === 'up' || b.dataset.act === 'down') { const m = n + (b.dataset.act === 'up' ? -1 : 1); if (m < 0 || m >= ts.length) return; [ts[n], ts[m]] = [ts[m], ts[n]]; b.blur(); await saveTasks(ts); }
   } catch (err) { msg.className = 'bad'; msg.textContent = '실패: ' + err.message; }
