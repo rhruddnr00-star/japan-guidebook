@@ -4,40 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#c8282e">
-<title>일본여행 가이드북</title>
-<meta name="description" content="우리 반이 함께 만드는 일본여행 디지털 가이드북">
+<meta name="robots" content="noindex,nofollow">
+<title>2027 일본 여행 가이드북</title>
+<meta name="description" content="신성고등학교 일본 여행 가이드북">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <!-- 파일을 고쳐 다시 올릴 때 ?v= 뒤 숫자를 하나 올리면 학생 휴대폰에도 새 화면이 바로 보입니다 -->
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="band">
   <div class="wrap">
     <div class="cover">
       <div>
-        <p class="kick">우리가 만든 여행 안내 책자</p>
-        <h1 id="c-title">일본여행 가이드북</h1>
+        <p class="kick" id="c-kick">우리가 만든 여행 안내 책자</p>
+        <h1 id="c-title">2027 일본 여행 가이드북</h1>
         <p class="sub" id="c-sub">불러오는 중…</p>
-        <div class="meta"><span><b>일정</b><span id="c-date">미정</span></span><span><b>여행지</b><span id="c-place">미정</span></span></div>
+        <div class="meta" id="c-meta" hidden><span><b>일정</b><span id="c-date">미정</span></span><span><b>여행지</b><span id="c-place">미정</span></span></div>
       </div>
-      <div class="stats">
+      <div class="stats" id="c-stats" hidden>
         <div class="stat"><strong id="s-tasks">0</strong><span>코너</span></div>
         <div class="stat hot"><strong id="s-entries">0</strong><span>실린 페이지</span></div>
       </div>
     </div>
+    <div class="who" id="who" hidden><span id="who-n"></span><button class="sm" id="leave" type="button">나가기</button></div>
     <nav class="tabs" aria-label="보기 전환">
-      <a href="#book" data-v="book">가이드북 보기</a>
-      <a href="#write" data-v="write">내 페이지 쓰기</a>
-      <a href="#manage" data-v="manage">교사</a>
+      <a href="#manage" data-v="manage" hidden>교사</a>
+      <a href="#trip" data-v="trip" hidden>일정·미션</a>
+      <a href="#book" data-v="book" hidden>가이드북</a>
+      <a href="#gallery" data-v="gallery" hidden>갤러리</a>
+      <a href="#write" data-v="write" hidden>내 페이지</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <p class="status" id="demo" hidden>체험 모드입니다. 예시 데이터는 이 브라우저에만 저장됩니다. 예시 학생 비밀번호는 1234, 교사 비밀번호는 0000입니다. config.js에 서버 주소를 넣으면 실제로 운영됩니다.</p>
   <p class="status" id="st" role="status"></p>
+
+  <!-- 입장 -->
+  <section id="gate" hidden>
+    <div id="g-kr">
+      <form class="panel narrow" id="g-student">
+        <h2 class="sec">들어가기</h2>
+        <label>참가자 코드 <small>선생님이 알려 준 코드</small><input id="g-code" autocomplete="off" autocapitalize="none" required></label>
+        <label>학번<input id="g-sid" inputmode="numeric" autocomplete="off" required></label>
+        <label>이름<input id="g-name" autocomplete="off" required></label>
+        <label>비밀번호 <small>숫자 4자리 · 처음이면 새로 정해 주세요</small><input class="pin" id="g-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+        <label id="g-new" hidden>비밀번호 한 번 더<input class="pin" id="g-pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+        <div class="row"><button class="pri" id="g-ok" type="submit">들어가기</button><span id="g-msg" role="status"></span></div>
+      </form>
+      <details class="tgate"><summary>선생님 로그인</summary>
+        <form class="panel narrow" id="g-teacher">
+          <label>이메일<input id="t-mail" type="email" autocomplete="username" required></label>
+          <label>비밀번호<input id="t-pass" type="password" autocomplete="current-password" required></label>
+          <div class="row"><button class="pri" type="submit">로그인</button><span id="t-msg" role="status"></span></div>
+        </form>
+      </details>
+    </div>
+    <form class="panel narrow" id="g-clark" lang="ja" hidden>
+      <h2 class="sec">交流ギャラリー</h2>
+      <p class="lead">先生からお知らせされた参加コードを入力してください。</p>
+      <label>参加コード<input id="k-code" autocomplete="off" autocapitalize="none" required></label>
+      <div class="row"><button class="pri" type="submit">入る</button><span id="k-msg" role="status"></span></div>
+    </form>
+  </section>
+
+  <!-- 일정·미션 -->
+  <section class="view" id="v-trip" hidden>
+    <div id="t-notices"></div>
+    <p class="lead" id="t-dday"></p>
+    <div class="row days" id="t-days"></div>
+    <div id="t-list"></div>
+    <div id="t-loose"></div>
+    <div id="t-free"><button class="pri" type="button" data-sub="0">오늘의 사진 올리기</button></div>
+    <div id="t-mine"></div>
+  </section>
+
+  <!-- 갤러리 -->
+  <section class="view" id="v-gallery" hidden>
+    <h2 class="sec" id="ga-h">갤러리</h2>
+    <p class="lead" id="ga-lead"></p>
+    <select id="ga-f"></select>
+    <div class="cards" id="ga-list"></div>
+  </section>
 
   <!-- 가이드북 -->
   <section class="view" id="v-book">
@@ -66,25 +116,11 @@
   <section class="view" id="v-write" hidden>
     <div class="panel">
       <h2 class="sec">내 페이지 쓰기</h2>
-      <p class="lead">학번과 비밀번호 4자리로 내 페이지를 잠급니다. 비밀번호를 알아야 고치거나 지울 수 있어요. 잊어버리면 선생님께 초기화를 부탁하세요. 저장한 페이지는 선생님이 확인한 뒤 가이드북에 실립니다.</p>
-      <div class="lockbox" id="lock">
-        <div class="grid2">
-          <label>학번<input id="l-sid" inputmode="numeric" autocomplete="off" placeholder="예: 20315"></label>
-          <label>이름<input id="l-name" autocomplete="off" placeholder="예: 김민지"></label>
-        </div>
-        <div class="row"><button class="pri" id="l-open" type="button">내 페이지 열기</button><span id="l-msg" role="status"></span></div>
-        <div id="pinbox" hidden>
-          <p id="pin-say" class="pinsay"></p>
-          <div class="row">
-            <label>비밀번호 4자리<input class="pin" id="l-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
-            <label id="pin2wrap">한 번 더<input class="pin" id="l-pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
-          </div>
-          <div class="row" style="margin-top:10px"><button class="pri" id="l-ok" type="button">확인</button><span id="p-msg" role="status"></span></div>
-        </div>
-      </div>
+      <p class="lead">쓰는 동안 글은 이 기기에 임시로 저장됩니다. 다 쓰면 꼭 [저장하기]를 눌러 주세요. 선생님이 확인하면 가이드북에 실립니다. 다시 고치면 확인을 한 번 더 받습니다.</p>
+      <p class="empty" id="w-none">교사 화면의 학생 페이지에서 [고치기]를 눌러 주세요.</p>
 
       <form id="wf" hidden>
-        <div class="row whobar"><strong id="w-who"></strong><span id="w-state" class="badge"></span><button class="sm" id="w-close" type="button">잠그고 닫기</button></div>
+        <div class="row whobar"><strong id="w-who"></strong><span id="w-state" class="badge"></span><button class="sm" id="w-close" type="button">닫기</button></div>
         <fieldset>
           <legend>어디에 실을까요</legend>
           <label>코너<select id="w-task" required><option value="">코너를 고르세요</option></select></label>
@@ -143,18 +179,60 @@
 
   <!-- 교사 -->
   <section class="view" id="v-manage" hidden>
-    <form class="panel narrow" id="login">
-      <h2 class="sec">교사 로그인</h2>
-      <label>교사 비밀번호<input id="t-pass" type="password" autocomplete="current-password"></label>
-      <div class="row"><button class="pri" type="submit">로그인</button><span id="t-msg" role="status"></span></div>
-    </form>
-    <div id="tpanel" hidden>
-      <div class="row tbar"><strong>교사 모드</strong><span class="lead">확인 전 페이지도 가이드북 보기에 함께 보입니다.</span><button class="sm" id="logout" type="button">로그아웃</button></div>
+    <div class="row days" id="m-nav">
+      <button class="sm" type="button" data-m="check">확인하기</button>
+      <button class="sm" type="button" data-m="sched">일정·공지</button>
+      <button class="sm" type="button" data-m="miss">미션</button>
+      <button class="sm" type="button" data-m="stu">학생·코드</button>
+      <button class="sm" type="button" data-m="book">책자·코너</button>
+    </div>
+    <div data-mp="check">
+      <div class="panel wide">
+        <h2 class="sec">사진·미션 <span id="m-scount" class="badge"></span></h2>
+        <label class="check"><input type="checkbox" id="m-all"> 확인한 것도 보기</label>
+        <div class="cards" id="m-subs"></div>
+      </div>
       <div class="panel wide">
         <h2 class="sec">학생 페이지 <span id="m-count" class="badge"></span></h2>
+        <p class="lead" id="m-none"></p>
         <label class="check"><input type="checkbox" id="m-pending"> 확인 대기만 보기</label>
         <div id="m-students"></div>
       </div>
+    </div>
+    <div data-mp="sched" hidden>
+      <form class="panel wide" id="nf"><h2 class="sec">공지</h2>
+        <label>새 공지 <small>학생 첫 화면 맨 위에 표시됩니다</small><textarea id="n-body" rows="2" maxlength="500" required></textarea></label>
+        <div class="row"><button class="pri" type="submit">공지 띄우기</button></div>
+        <div id="m-notices"></div>
+      </form>
+      <div class="panel wide"><h2 class="sec">일정</h2>
+        <p class="lead">한 줄을 고치고 [저장]을 누르면 학생 화면에 "변경됨"과 변경 전 내용이 사흘 동안 표시됩니다.</p>
+        <div id="m-sched"></div>
+        <form id="n-sched"><h3>일정 추가</h3><div class="grid2"><label>날짜<input id="n-day" type="date" required></label><label>시간<input id="n-time" placeholder="09:30" maxlength="5" required></label></div>
+          <div class="grid2"><label>할 일<input id="n-title" required></label><label>장소<input id="n-place"></label></div>
+          <div class="row"><button class="pri" type="submit">추가</button></div></form>
+      </div>
+    </div>
+    <div data-mp="miss" hidden>
+      <div class="panel wide"><h2 class="sec">미션</h2><div id="m-miss"></div>
+        <form id="n-miss"><h3>미션 추가</h3><div class="grid2"><label>제목<input id="nm-ko" required></label><label>일본어 제목<input id="nm-ja" lang="ja" required></label></div><label>안내<textarea id="nm-guide" rows="2"></textarea></label><div class="row"><button class="pri" type="submit">추가</button></div></form>
+      </div>
+    </div>
+    <div data-mp="stu" hidden>
+      <form class="panel wide" id="cf"><h2 class="sec">입장 코드</h2>
+        <p class="lead" id="m-cstate"></p>
+        <div class="grid2"><label>학생 참가자 코드 <small>8자 이상 · 바꿀 때만 입력</small><input id="c-join" autocomplete="off"></label><label>클라크 갤러리 코드 <small>8자 이상 · 바꿀 때만 입력</small><input id="c-gal" autocomplete="off"></label></div>
+        <label>갤러리를 닫을 날짜<input id="c-until" type="date"></label>
+        <div class="row"><button class="pri" type="submit">코드 저장</button><span id="c-msg" role="status"></span></div>
+        <p class="lead">클라크 학생용 주소: <b id="k-link"></b></p>
+      </form>
+      <div class="panel wide"><h2 class="sec">학생 명단 <span class="badge" id="m-rcount"></span></h2>
+        <form id="rf"><label>명단 붙여 넣기 <small>한 줄에 한 명: 학번 이름 조 (조는 비워도 됩니다). 엑셀에서 복사해도 됩니다</small><textarea id="r-text" rows="5" placeholder="20101 이름 1조&#10;20102 이름"></textarea></label>
+        <div class="row"><button class="pri" type="submit">명단 저장</button><span id="r-msg" role="status"></span></div></form>
+        <div id="m-roster"></div>
+      </div>
+    </div>
+    <div data-mp="book" hidden>
       <div class="mgrid">
         <form class="panel" id="mf">
           <h2 class="sec">책자 정보</h2>
@@ -166,7 +244,6 @@
           </div>
           <label>여는 글<textarea id="m-intro" rows="4"></textarea></label>
           <label>함께 지킬 약속<textarea id="m-notice" rows="3"></textarea></label>
-          <label>여행 일정표 <small># 로 시작하는 줄은 날짜, 나머지는 시간 | 할 일 | 장소</small><textarea id="m-schedule" rows="8" placeholder="# 1일차 · 3월 14일(금)&#10;09:00 | 인천공항 출발 | 3층 집합&#10;12:30 | 간사이공항 도착&#10;# 2일차 · 3월 15일(토)&#10;09:00 | 후시미 이나리 신사 | 교토"></textarea></label>
           <div class="row"><button class="pri" type="submit">정보 저장</button><span id="m-msg" role="status"></span></div>
         </form>
         <div class="panel">
@@ -175,14 +252,23 @@
           <form id="af" class="addf">
             <label>새 코너 이름<input id="a-name" placeholder="예: 맛집·음식" required></label>
             <label>쓰기 안내 <small>학생이 쓸 때 보이는 설명</small><textarea id="a-guide" rows="3"></textarea></label>
-            <div class="row"><button class="pri" type="submit">코너 추가</button><button type="button" id="preset">기본 코너 7개 넣기</button><span id="a-msg" role="status"></span></div>
+            <div class="row"><button class="pri" type="submit">코너 추가</button><span id="a-msg" role="status"></span></div>
           </form>
         </div>
       </div>
     </div>
   </section>
 </main>
-<script src="config.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<dialog id="sub" aria-labelledby="sf-title"><form id="sf">
+  <h2 class="sec" id="sf-title"></h2><p class="lead" id="sf-guide"></p>
+  <div class="ph-prev" id="sf-prev"><span>사진 없음</span></div>
+  <label>사진<input id="sf-photo" type="file" accept="image/*"></label>
+  <label class="check" id="sf-con" hidden><input type="checkbox" id="sf-ok"> 사진에 나온 모든 사람에게 찍고 올려도 되는지 허락을 받았어요</label>
+  <label>한 줄 글 <small>300자까지 · 이름이나 연락처는 쓰지 마세요</small><textarea id="sf-body" rows="3" maxlength="300"></textarea></label>
+  <div class="row"><button class="pri" id="sf-send" type="submit">올리기</button><button id="sf-x" type="button">취소</button></div><span id="sf-msg" role="status"></span>
+</form></dialog>
+<script src="supabase.js?v=5"></script>
+<script src="config.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
